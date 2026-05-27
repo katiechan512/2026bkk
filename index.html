@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BKK 行程助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            /* 穩定、氛圍感極佳的綠葉背景圖片 */
+            background-image: url('https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?q=80&w=1000&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            -webkit-tap-highlight-color: transparent;
+            /* 休閒風、生活感較強的字體組合 */
+            font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="flex justify-center min-h-screen p-0 m-0">
+
+    <div id="app" class="w-full max-w-md bg-[#f4f9f3]/40 backdrop-blur-[2px] min-h-screen flex flex-col shadow-2xl relative overflow-hidden pb-20 border-x border-stone-200/20">
+        
+        <div class="absolute top-[-30px] right-[-30px] w-48 h-48 opacity-15 pointer-events-none z-0">
+            <svg viewBox="0 0 100 100" fill="#2d6a4f">
+                <path d="M10,90 Q40,40 90,10 Q60,50 10,90 Z M30,70 Q60,45 80,25 M45,55 Q70,35 85,15" stroke="#2d6a4f" stroke-width="1.5" fill="none"/>
+            </svg>
+        </div>
+        <div class="absolute bottom-[100px] left-[-50px] w-56 h-56 opacity-10 pointer-events-none z-0 transform rotate-45">
+            <svg viewBox="0 0 100 100" fill="#2d6a4f">
+                <path d="M10,90 C30,60 60,30 90,10 C70,40 40,70 10,90 Z" fill="#2d6a4f"/>
+                <path d="M10,90 Q50,50 90,10" stroke="#fff" stroke-width="1"/>
+            </svg>
+        </div>
+
+        <header class="bg-gradient-to-b from-[#fefcbf]/50 via-[#e6fffa]/50 to-[#f4f9f3]/0 p-6 pt-8 pb-4 relative z-10">
+            <div class="flex justify-between items-start">
+                <div>
+                    <div class="flex items-center gap-1">
+                        <h1 class="text-3xl font-bold tracking-tight text-[#2d6a4f] italic">BKK ♡︎</h1>
+                    </div>
+                    <p class="text-xs font-bold text-stone-700 tracking-widest mt-1">曼谷 · 輕鬆放鬆綠意之旅</p>
+                </div>
+                <span class="bg-[#e8f5e9]/90 text-[#2e7d32] text-[11px] px-3 py-1.5 rounded-full font-bold shadow-sm border border-[#c8e6c9]">
+                    Hand Carry
+                </span>
+            </div>
+            
+            <div class="flex justify-center items-center gap-2 my-2 opacity-30">
+                <div class="h-[1px] w-12 bg-[#2d6a4f]"></div>
+                <div class="h-[1px] w-12 bg-[#2d6a4f]"></div>
+            </div>
+        </header>
+
+        <main class="flex-1 px-4 py-2 overflow-y-auto relative z-10 no-scrollbar">
+            
+            <div v-if="currentTab === 'itinerary'" class="space-y-4">
+                <div class="flex gap-2.5 mb-4 overflow-x-auto no-scrollbar py-1">
+                    <button 
+                        v-for="day in 4" 
+                        @click="activeDay = day"
+                        :class="activeDay === day ? 'bg-[#d8f3dc] text-[#1b4332] font-extrabold border-[#b7e4c7] shadow-sm scale-105' : 'bg-white/80 text-stone-600 border-stone-200/60 font-medium'"
+                        class="px-5 py-2.5 rounded-2xl text-xs transition-all duration-300 whitespace-nowrap border flex items-center gap-1"
+                    >
+                        Day {{ day }}
+                    </button>
+                </div>
+
+                <div class="bg-[#e8f5e9]/90 p-3 rounded-xl border-l-4 border-[#52b788] mb-2 shadow-sm">
+                    <span class="text-[10px] font-bold text-[#2d6a4f] block uppercase tracking-wider">Today's Focus</span>
+                    <h2 class="text-sm font-bold text-stone-800 mt-0.5">{{ dayThemes[activeDay-1] }}</h2>
+                </div>
+
+                <div class="space-y-4 relative">
+                    <div 
+                        v-for="(item, idx) in schedule['day' + activeDay]" 
+                        :key="idx"
+                        class="bg-white/90 backdrop-blur-sm rounded-2xl p-4 border border-[#e2efe0] shadow-sm relative overflow-hidden"
+                    >
+                        <div class="flex gap-3">
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-bold text-[#2d6a4f] bg-[#e8f5e9] px-2 py-1 rounded-lg border border-[#c8e6c9] whitespace-nowrap">
+                                    {{ item.time }}
+                                </span>
+                                <div class="w-[1px] h-full bg-gradient-to-b from-[#b7e4c7] to-transparent my-2 min-h-[40px]" v-if="idx !== schedule['day' + activeDay].length - 1"></div>
+                            </div>
+                            
+                            <div class="flex-1">
+                                <h3 class="font-bold text-stone-800 text-base">
+                                    {{ item.title }}
+                                </h3>
+                                <p v-if="item.meta" class="text-xs text-amber-800 font-bold mt-1 bg-[#fffdeb] border border-[#fef08a] px-2 py-0.5 rounded-md inline-block">
+                                    {{ item.meta }}
+                                </p>
+                                
+                                <ul v-if="item.desc && item.desc.length" class="mt-2.5 text-xs text-stone-600 space-y-1.5 bg-[#fbfdfa]/80 p-3 rounded-xl border border-[#e8f3e5]">
+                                    <li v-for="d in item.desc" class="flex items-start gap-1.5">
+                                        <span class="text-[#52b788] font-bold">•</span>
+                                        <span class="leading-relaxed font-medium">{{ d }}</span>
+                                    </li>
+                                </ul>
+
+                                <div v-if="item.transport" class="mt-2.5 flex items-center gap-2 text-xs text-stone-600 bg-[#f4f9f3]/90 p-2 rounded-xl border border-[#e2efe0] font-medium">
+                                    <span>交通方式：{{ item.transport }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="currentTab === 'maps'" class="space-y-4">
+                <div class="bg-[#fffdeb]/95 border border-[#fef08a] p-3 rounded-xl text-xs text-amber-900 font-bold flex items-start gap-2 shadow-sm">
+                    <span>提示：點擊右側導航鈕，即可跳轉至 Google Maps 開啟路線規劃。</span>
+                </div>
+                
+                <div class="space-y-3">
+                    <div 
+                        v-for="place in locations" 
+                        class="bg-white/90 backdrop-blur-sm p-4 rounded-2xl border border-[#e2efe0] shadow-sm flex justify-between items-center hover:bg-[#f4f9f3] transition-colors"
+                    >
+                        <div class="flex items-center gap-3">
+                            <div class="w-2 h-2 rounded-full bg-[#52b788]"></div>
+                            <div>
+                                <h4 class="font-bold text-stone-800 text-sm">{{ place.name }}</h4>
+                                <p class="text-xs text-stone-500 mt-0.5 font-medium">{{ place.zone }}</p>
+                            </div>
+                        </div>
+                        <a 
+                            :href="place.url" 
+                            target="_blank"
+                            class="bg-gradient-to-r from-[#a7f3d0] to-[#fef08a] text-stone-800 text-xs px-4 py-2 rounded-xl font-bold shadow-sm active:scale-95 transition-transform border border-[#b7e4c7]"
+                        >
+                            導航
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="currentTab === 'shopping'" class="space-y-4">
+                <div class="bg-white/90 backdrop-blur-sm p-4 rounded-2xl border border-[#e2efe0] shadow-sm">
+                    <div class="flex items-center gap-2 border-b border-stone-100 pb-3 mb-3">
+                        <h3 class="font-bold text-stone-800 text-base tracking-wide">To-buy list</h3>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <label 
+                            v-for="(item, idx) in shoppingList" 
+                            :key="idx"
+                            class="flex items-center gap-3 p-3 rounded-xl bg-[#fbfdfa]/90 border border-[#e8f3e5] cursor-pointer select-none transition-all shadow-sm"
+                            :class="item.done ? 'opacity-40 line-through bg-stone-50 border-stone-100' : ''"
+                        >
+                            <input 
+                                type="checkbox" 
+                                v-model="item.done" 
+                                class="w-4 h-4 rounded-full text-emerald-600 focus:ring-emerald-500 border-stone-300 bg-white"
+                            >
+                            <div class="flex-1 flex justify-between items-center">
+                                <span class="text-sm font-bold text-stone-700">{{ item.name }}</span>
+                                <span v-if="item.tag" class="text-[10px] bg-[#fffdeb] text-amber-800 border border-[#fef08a] px-2 py-0.5 rounded-md font-bold">{{ item.tag }}</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <input 
+                        type="text" 
+                        v-model="newItemName" 
+                        @keyup.enter="addItem"
+                        placeholder="外賣清單、好物備忘..." 
+                        class="flex-1 px-4 py-3 rounded-xl border border-stone-200 text-xs font-medium focus:outline-none focus:border-[#52b788] bg-white/90 backdrop-blur-sm shadow-inner"
+                    >
+                    <button 
+                        @click="addItem"
+                        class="bg-gradient-to-r from-[#bbf7d0] to-[#fef08a] text-stone-800 font-bold px-5 rounded-xl text-xs shadow-sm active:scale-95 transition-transform border border-[#b7e4c7]"
+                    >
+                        加入
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <nav class="absolute bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-[#e2efe0] h-16 flex justify-around items-center z-50 px-4 rounded-t-2xl shadow-[0_-4px_20px_rgba(45,106,79,0.04)]">
+            <button 
+                @click="currentTab = 'itinerary'"
+                :class="currentTab === 'itinerary' ? 'text-[#2d6a4f] font-extrabold scale-105' : 'text-stone-400 font-bold'"
+                class="flex flex-col items-center justify-center w-20 transition-all"
+            >
+                <span class="text-xs tracking-wider">行程表</span>
+            </button>
+            <button 
+                @click="currentTab = 'maps'"
+                :class="currentTab === 'maps' ? 'text-[#2d6a4f] font-extrabold scale-105' : 'text-stone-400 font-bold'"
+                class="flex flex-col items-center justify-center w-20 transition-all"
+            >
+                <span class="text-xs tracking-wider">地圖導航</span>
+            </button>
+            <button 
+                @click="currentTab = 'shopping'"
+                :class="currentTab === 'shopping' ? 'text-[#2d6a4f] font-extrabold scale-105' : 'text-stone-400 font-bold'"
+                class="flex flex-col items-center justify-center w-20 transition-all"
+            >
+                <span class="text-xs tracking-wider">購物清單</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <script>
+        const { createApp, ref } = Vue;
+
+        createApp({
+            setup() {
+                const currentTab = ref('itinerary');
+                const activeDay = ref(1);
+                
+                const dayThemes = [
+                    "Day 1：落機與海鮮大餐",
+                    "Day 2：極致文青藝術日",
+                    "Day 3：刺激娛樂血拼與甜品爆食日",
+                    "Day 4：網網紅蟹肉飯與最後衝刺"
+                ];
+
+                const schedule = ref({
+                    day1: [
+                        { time: '18:55', title: '抵達曼谷機場', desc: ['無寄艙行李特權！下機不需去行李轉盤苦等 20-30 分鐘。', '預計 19:30 即可瀟灑步出機場大堂，免等行李過關極速前進。'] },
+                        { time: '20:30', title: '酒店 Check-in', meta: '奈薩酒店 (Nysa Hotel)', desc: ['直奔位於 Sukhumvit 11 的設計新酒店辦理入住、放下背包。'], transport: '機場的士 (車程約 45-60 分鐘)' },
+                        { time: '21:00', title: '第一晚大餐：海鮮爆食', meta: 'Som Som Seafood / Puponfai', desc: ['深夜市區交通好轉，大啖爆膏生醃海鮮、炭火大燒蝦，完美開啟假期。'], transport: '使用 Grab / Bolt 叫車 (車程約 20-30 分鐘)' }
+                    ],
+                    day2: [
+                        { time: '12:00', title: '午餐：森林系玻璃屋 Brunch', meta: 'Fran\'s Sathorn (08:00 - 20:00)', desc: ['在絕美綠意盎然的玻璃屋中享受超人氣森林系早午餐。'], transport: '從酒店叫 Grab / Bolt 直達沙吞區 (車程約 15-25 分鐘)' },
+                        { time: '14:30', title: 'Song Wat Road 散步 ＆ 咖啡廳', meta: '大多於 17:00-18:00 關門', desc: ['逛曼谷當紅舊城文創街道，沿路嘆冷氣特調咖啡、逛獨立設計手作小店。'], transport: '從餐廳叫 Grab / Bolt 前往 (車程約 15-20 分鐘)' },
+                        { time: '18:00', title: '藝術館看展：DIB Bangkok', meta: '展館大約 20:00 關門', desc: ['【文藝感完美銜接】看展延續氛圍。', '⚠️ 逢週五黃昏全城下班大塞車，請務必於 17:00 提前叫車，或坐捷運最保險。'], transport: 'Grab 或 MRT 捷運 (車程預算 45-60 分鐘)' },
+                        { time: '19:30', title: '晚餐：IODE 時尚海鮮餐酒館', meta: '經已成功預訂 (17:00 - 23:00)', desc: ['享受極具格調的精緻海鮮餐酒料理。', '⚠️ 仍處塞車尾聲，若私家車卡死，強烈推薦直接叫 Grab Bike (電單車) 鑽車罅最穩陣！'], transport: '推薦 Grab Bike 或搭 BTS 捷運 (車程約 30-40 分鐘)' },
+                        { time: '22:00', title: '微醺夜：AETHER BKK 高空酒吧', meta: '營業：17:00 - 02:00 (凌晨)', desc: ['登上 44 樓高空質感酒吧，喝調酒、聽歌聊天，俯瞰曼谷迷人夜景。'], transport: '叫 Grab / Bolt 前往 (車程約 15-20 分鐘)' },
+                        { time: '00:00', title: '深夜外賣宵夜：海鮮媽媽麵', meta: 'Baan Kook Kai / Jeh O Chula', desc: ['回酒店房後，直接用 Grab App 點外賣送到 Nysa 酒店大堂，在冷氣房裡大口扒酸辣麵超爽！'] }
+                    ],
+                    day3: [
+                        { time: '12:00', title: '午餐：傳奇打拋飯 Phed Mark', meta: '營業：10:00 - 19:00', desc: ['挑戰傳奇極致香辣打拋飯。中午開火食材最齊全，和牛、大鮮蝦、蟹肉任選。'], transport: '從酒店叫 Grab / Bolt 直奔 Ekkamai (車程約 15-20 分鐘)' },
+                        { time: '13:30', title: '體驗：軍方室內實彈射擊', meta: '曼谷陸軍防衛部射擊場 (10:00 - 17:00)', desc: ['泰國軍方直營，安全規範極高。正午烈日當空，安排在室內打槍正好完美避暑。'], transport: '叫 Grab / Bolt 走高速直達舊城 (車程約 25-35 分鐘)' },
+                        { time: '15:30', title: '血拼：Siam 商圈瘋狂購物', meta: '商場一律 10:00 - 22:00', desc: ['專心逛 Siam Square（泰國潮流服飾）與 MBK Center。', '下午茶精確融入：16:45 左右行到雙腳發酸，直接行入 Siam Paragon (地庫) 內的 After You 坐低即叫即食招牌刨冰，即食最完美。'], transport: '從射擊場走至 MRT Sanam Chai 站搭捷運至 Siam 站 (15 分鐘避塞車神器)' },
+                        { time: '19:00', title: '晚餐：傳統泰式船麵', meta: 'Baan Kuay Tiew Ruathong (09:00 - 20:30)', desc: ['神級船麵上菜極速。每碗份量小小的，和朋友比賽疊高高碗，地道好玩。'], transport: '在 Siam 站直接搭 BTS 捷運至勝利紀念碑站 (只需 10 分鐘)' },
+                        { time: '20:45', title: '散策：朱拉隆功美食街夜市', meta: 'Banthatthong 路 · 營業至深夜', desc: ['漫步本地年輕人最愛的熱鬧夜市街。', '黃金順路點：直接去 Mother Cows 總店買樽裝鮮奶，一路走一路飲，還可以順便買杯水果爽冰沙解辣。'], transport: '從勝利紀念碑叫 Grab / Bolt 前往 (車程約 20-30 分鐘)' },
+                        { time: '00:00', title: '深夜宵夜：冷氣房媽媽麵 Part 2', desc: ['回到 Nysa 酒店，再次使用 Grab App 點外賣直送 Jeh O Chula 媽媽麵，宵夜直落。'] }
+                    ],
+                    day4: [
+                        { time: '12:00', title: '酒店退房 ＆ 寄存行李', desc: ['在 Nysa Hotel 辦理退房，隨身大背包直接免費寄存於酒店櫃檯，雙手空空作最後衝刺。'] },
+                        { time: '12:30', title: '最後大餐：Here Duan 段哥蟹肉飯', meta: '營業時間：11:00 - 23:00', desc: ['中午開門時間完美對接！大口享用招牌爆量滑蛋蟹肉飯和海鮮熱炒。'], transport: '從酒店叫 Grab / Bolt 前往朱拉隆功一帶 (車程約 20-30 分鐘)' },
+                        { time: '14:00', title: '自由發揮待定時間', desc: ['【無行李快線特權】時間極充裕。推薦：朱拉隆功周邊買手信、做正宗泰式腳底按摩徹底放鬆，或隨心找間文青 Cafe 舒舒服服嘆冷氣。'], transport: '區域內步行或叫短途車代步' },
+                        { time: '17:30', title: '拎背包 ➡️ 奔向機場', desc: ['回酒店提取背包直奔機場。', '💡 秘訣：下午抽空在手機用網頁完成 Online Check-in 並下載好電子登機證。', '⚠️ 星期日黃昏去機場極易大塞車，請務必 17:30 準時上車。'], transport: '叫 Grab 或請酒店代叫的士 (車程預算 60-80 分鐘)' },
+                        { time: '19:40', title: '飛機起飛，平安返港', desc: ['手提行李免托運、免排隊！約 18:50 到達機場後，直接過安檢海關，極速登機。'] }
+                    ]
+                });
+
+                const locations = ref([
+                    { name: 'Nysa Hotel Bangkok', zone: '住宿 (Sukhumvit 11)', url: 'https://maps.google.com/' },
+                    { name: "Fran's Sathorn (Brunch)", zone: '沙吞區', url: 'https://maps.google.com/' },
+                    { name: 'Song Wat Road (松瓦路)', zone: '舊城區/唐人街旁', url: 'https://maps.google.com/' },
+                    { name: 'DIB Bangkok (當代藝術館)', zone: '市中心區', url: 'https://maps.google.com/' },
+                    { name: 'IODE Bangkok (海鮮餐酒館)', zone: '沙吞區', url: 'https://maps.google.com/' },
+                    { name: 'AETHER BKK (高空酒吧)', zone: '市中心 44 樓', url: 'https://maps.google.com/' },
+                    { name: 'Phed Mark (傳奇打拋飯)', zone: 'Ekkamai 站旁', url: 'https://maps.google.com/' },
+                    { name: '曼谷陸軍防衛部射擊場', zone: 'MRT Sanam Chai 站旁', url: 'https://maps.google.com/' },
+                    { name: 'Siam Paragon (After You)', zone: 'Siam 商圈', url: 'https://maps.google.com/' },
+                    { name: 'Baan Kuay Tiew Ruathong (船麵)', zone: '勝利紀念碑站', url: 'https://maps.google.com/' },
+                    { name: 'Mother Cows (朱拉隆功總店)', zone: '朱拉隆功美食街', url: 'https://maps.google.com/' },
+                    { name: 'Here Duan (段哥滑蛋蟹肉飯)', zone: '朱拉隆功美食街', url: 'https://maps.google.com/' }
+                ]);
+
+                const shoppingList = ref([
+                    { name: 'After you 冰麵包', done: false, tag: '美食' },
+                    { name: 'Mother cows 牛奶', done: false, tag: '美食' },
+                    { name: 'Gentle Woman 袋', done: false, tag: '血拼' },
+                    { name: 'True Alpha Hub 貼紙相', done: false, tag: '玩樂' },
+                    { name: 'Slip to Sleep 睡衣', done: false, tag: '好物' },
+                    { name: '4U2 Skin 控油隔離霜', done: false, tag: '美妝' }
+                ]);
+
+                const newItemName = ref('');
+                const addItem = () => {
+                    if (newItemName.value.trim()) {
+                        shoppingList.value.push({
+                            name: newItemName.value.trim(),
+                            done: false,
+                            tag: '自訂'
+                        });
+                        newItemName.value = '';
+                    }
+                };
+
+                return {
+                    currentTab,
+                    activeDay,
+                    dayThemes,
+                    schedule,
+                    locations,
+                    shoppingList,
+                    newItemName,
+                    addItem
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
